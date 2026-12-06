@@ -85,3 +85,19 @@ def draw_ellipse(img: np.ndarray, e: dict, color=(0, 255, 0)) -> np.ndarray:
     pts = np.round(ellipse_points(e)).astype(np.int32)
     cv2.polylines(out, [pts], True, color, line_width(out))
     return out
+
+
+def outline_brightness_ratio(img: np.ndarray, e: dict) -> float:
+    """How bright the image is along the fitted outline, compared with the scan.
+
+    The skull is the brightest ring in a head scan, so a correct outline gives
+    a ratio well above 1; an outline from the wrong mask lies on dark tissue.
+    """
+    g = img if img.ndim == 2 else cv2.cvtColor(np.ascontiguousarray(img[..., :3]), cv2.COLOR_RGB2GRAY)
+    band = np.zeros(g.shape[:2], np.uint8)
+    t = max(3, int(round(min(g.shape[:2]) / 60)))
+    cv2.ellipse(band, ((e["cx"], e["cy"]), (e["w"], e["h"]), e["angle"]), 1, t)
+    tissue = g > 10
+    if band.sum() == 0 or tissue.sum() == 0:
+        return float("nan")
+    return float(g[band > 0].mean() / (g[tissue].mean() + 1.0))

@@ -47,6 +47,10 @@ if up is not None:
             hc_mm = ef.circumference_px(e) * mm_per_px
             ga = ef.hadlock_ga_weeks_from_hc(hc_mm)
             st.image(ef.draw_ellipse(img, e), caption="Fitted head ellipse", width="stretch")
+            if ef.outline_brightness_ratio(img, e) < 1.3:
+                st.warning("The green outline does not sit on the bright skull line. Check that the mask "
+                           "belongs to this scan (for example, not the abdomen mask), or that the image is a "
+                           "head scan.", icon=":material/warning:")
             m1, m2, m3 = st.columns(3)
             m1.metric("Head circumference", f"{hc_mm:.1f} mm")
             m2.metric("Weeks by head size (Hadlock)", f"{ga:.1f}")

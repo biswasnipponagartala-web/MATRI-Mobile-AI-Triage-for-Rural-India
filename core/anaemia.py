@@ -42,7 +42,13 @@ def conjunctiva_features(img: np.ndarray, box: tuple) -> dict:
 
 def draw_boxes(img: np.ndarray, boxes: list) -> np.ndarray:
     out = np.ascontiguousarray(img.copy())
-    def _best_window(mask: np.ndarray, score: np.ndarray, sizes, min_fraction: float):
+    t = max(2, int(round(min(img.shape[:2]) / 250)))
+    for (x0, y0, x1, y1), col in boxes:
+        cv2.rectangle(out, (x0, y0), (x1, y1), col, t)
+    return out
+
+
+def _best_window(mask: np.ndarray, score: np.ndarray, sizes, min_fraction: float):
     """Largest window (w, h as fractions of the image) that is mostly inside mask."""
     h, w = mask.shape
     m = mask.astype(np.float32)
@@ -102,7 +108,3 @@ def box_checks(img: np.ndarray, white_box: tuple, conj_feats: dict) -> list:
                     "not on skin or eyelashes. If it is on the eyelid, the eyelid is very pale: advise a "
                     "haemoglobin test.")
     return msgs
-    t = max(2, int(round(min(img.shape[:2]) / 250)))
-    for (x0, y0, x1, y1), col in boxes:
-        cv2.rectangle(out, (x0, y0), (x1, y1), col, t)
-    return out
